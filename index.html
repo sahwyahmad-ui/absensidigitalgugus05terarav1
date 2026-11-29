@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-  <meta name="theme-color" content="#1e3a8a" />
+  <meta name="theme-color" content="#0f172a" />
   <meta name="mobile-web-app-capable" content="yes" />
   <!-- Meta Khusus iOS Safari PWA (Layar Penuh & Status Bar) -->
   <meta name="apple-mobile-web-app-capable" content="yes" />
@@ -21,7 +21,7 @@
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"></script>
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <style>
     :root {
       --sat: env(safe-area-inset-top, 0px);
@@ -30,18 +30,32 @@
       --sar: env(safe-area-inset-right, 0px);
     }
     html, body {
-      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
-      background: linear-gradient(135deg, #eff6ff 0%, #e0e7ff 50%, #f0fdf4 100%);
+      font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: #f8fafc;
+      background-image: 
+        radial-gradient(at 0% 0%, rgba(59, 130, 246, 0.12) 0px, transparent 50%),
+        radial-gradient(at 100% 0%, rgba(99, 102, 241, 0.12) 0px, transparent 50%),
+        radial-gradient(at 100% 100%, rgba(16, 185, 129, 0.08) 0px, transparent 50%),
+        radial-gradient(#cbd5e1 0.65px, transparent 0.65px);
+      background-size: 100% 100%, 100% 100%, 100% 100%, 20px 20px;
       -webkit-tap-highlight-color: transparent;
       -webkit-touch-callout: none;
       overscroll-behavior-y: none;
     }
     body {
       padding-top: max(12px, var(--sat));
-      padding-bottom: max(12px, var(--sab));
+      padding-bottom: max(16px, var(--sab));
       padding-left: var(--sal);
       padding-right: var(--sar);
     }
+    .font-clock {
+      font-family: 'JetBrains Mono', monospace;
+      font-variant-numeric: tabular-nums;
+    }
+    .tabular-nums {
+      font-variant-numeric: tabular-nums;
+    }
+
     /* Mencegah auto-zoom Safari iOS saat input difokuskan */
     input, select, textarea {
       font-size: 16px !important;
@@ -49,182 +63,187 @@
       appearance: none;
     }
     select {
-      background-image: url("data:image/svg+xml;charset=UTF-8,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23334155' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3e%3cpolyline points='6 9 12 15 18 9'%3e%3c/polyline%3e%3c/svg%3e");
+      background-image: url("data:image/svg+xml;charset=UTF-8,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23475569' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3e%3cpolyline points='6 9 12 15 18 9'%3e%3c/polyline%3e%3c/svg%3e");
       background-repeat: no-repeat;
-      background-position: right 0.85rem center;
+      background-position: right 1rem center;
       background-size: 1rem;
-      padding-right: 2.5rem !important;
+      padding-right: 2.75rem !important;
     }
 
-    /* Animasi hanya untuk elemen masuk pertama kali (anti-kedip) */
+    /* Animasi masuk halus */
     @keyframes fadeUpOnce {
-      from { opacity: 0; transform: translateY(8px); }
-      to { opacity: 1; transform: translateY(0); }
+      from { opacity: 0; transform: translateY(10px) scale(0.99); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
     }
     .animate-once {
-      animation: fadeUpOnce 0.25s ease-out forwards;
+      animation: fadeUpOnce 0.3s cubic-bezier(0.16, 1, 0.3, 1) forwards;
     }
 
     /* =========================================================================
-       TOMBOL 3D INTERAKTIF (TACTILE PUSHABLE BUTTONS)
+       MODERN NEO-BENTO CARDS & TACTILE ACTION CONTROLS
        ========================================================================= */
-    .btn-3d {
+    .bento-card {
+      background: rgba(255, 255, 255, 0.92);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border: 1px solid rgba(255, 255, 255, 0.9);
+      box-shadow: 0 12px 32px -8px rgba(15, 23, 42, 0.06), 0 2px 6px -1px rgba(15, 23, 42, 0.03);
+    }
+
+    .modern-input {
+      background-color: #f1f5f9;
+      border: 1.5px solid transparent;
+      transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    .modern-input:focus {
+      background-color: #ffffff;
+      border-color: #3b82f6;
+      box-shadow: 0 0 0 4px rgba(59, 130, 246, 0.14);
+    }
+
+    /* Tombol Aksi Modern (Tactile Spring Scale + Inner Specular Highlight) */
+    .btn-modern {
       position: relative;
       touch-action: manipulation;
       user-select: none;
-      transition: transform 0.08s cubic-bezier(0.34, 1.56, 0.64, 1),
-                  box-shadow 0.08s ease,
-                  background-color 0.15s ease;
-      transform: translateY(0);
+      transition: transform 0.16s cubic-bezier(0.22, 1, 0.36, 1),
+                  box-shadow 0.16s ease,
+                  filter 0.16s ease;
     }
-    .btn-3d:not(:disabled):active,
-    .btn-3d.is-pressed {
-      transform: translateY(4px) !important;
+    .btn-modern:not(:disabled):active {
+      transform: scale(0.965);
     }
 
-    .btn-3d-emerald {
-      background: linear-gradient(180deg, #10b981 0%, #059669 100%);
+    .btn-modern-emerald {
+      background: linear-gradient(135deg, #10b981 0%, #059669 100%);
       color: #ffffff;
-      box-shadow: 0 5px 0 #065f46, 0 8px 16px rgba(5, 150, 105, 0.28);
+      box-shadow: 0 10px 22px -6px rgba(16, 185, 129, 0.48), inset 0 1px 1px rgba(255, 255, 255, 0.35);
     }
-    .btn-3d-emerald:not(:disabled):active,
-    .btn-3d-emerald.is-pressed {
-      box-shadow: 0 1px 0 #065f46, 0 2px 6px rgba(5, 150, 105, 0.2);
+    .btn-modern-emerald:not(:disabled):hover {
+      filter: brightness(1.03);
     }
 
-    .btn-3d-blue {
-      background: linear-gradient(180deg, #3b82f6 0%, #2563eb 100%);
+    .btn-modern-blue {
+      background: linear-gradient(135deg, #3b82f6 0%, #1d4ed8 100%);
       color: #ffffff;
-      box-shadow: 0 5px 0 #1e40af, 0 8px 16px rgba(37, 99, 235, 0.28);
+      box-shadow: 0 10px 22px -6px rgba(37, 99, 235, 0.48), inset 0 1px 1px rgba(255, 255, 255, 0.35);
     }
-    .btn-3d-blue:not(:disabled):active,
-    .btn-3d-blue.is-pressed {
-      box-shadow: 0 1px 0 #1e40af, 0 2px 6px rgba(37, 99, 235, 0.2);
+    .btn-modern-blue:not(:disabled):hover {
+      filter: brightness(1.03);
     }
 
-    .btn-3d-indigo {
-      background: linear-gradient(180deg, #3b82f6 0%, #4338ca 100%);
+    .btn-modern-primary {
+      background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 100%);
       color: #ffffff;
-      box-shadow: 0 5px 0 #312e81, 0 8px 16px rgba(67, 56, 202, 0.28);
-    }
-    .btn-3d-indigo:not(:disabled):active,
-    .btn-3d-indigo.is-pressed {
-      box-shadow: 0 1px 0 #312e81, 0 2px 6px rgba(67, 56, 202, 0.2);
+      box-shadow: 0 10px 24px -6px rgba(30, 58, 138, 0.42), inset 0 1px 1px rgba(255, 255, 255, 0.25);
     }
 
-    .btn-3d-cyan {
+    .btn-pill-cyan {
       background: #ecfeff;
-      color: #155e75;
-      border: 1px solid #a5f3fc;
-      box-shadow: 0 4px 0 #67e8f9;
+      color: #0e7490;
+      border: 1px solid #cffafe;
     }
-    .btn-3d-cyan:not(:disabled):active,
-    .btn-3d-cyan.is-pressed {
-      box-shadow: 0 0px 0 #67e8f9;
+    .btn-pill-cyan:not(:disabled):hover {
+      background: #cffafe;
     }
 
-    .btn-3d-amber {
+    .btn-pill-amber {
       background: #fffbeb;
-      color: #92400e;
-      border: 1px solid #fde68a;
-      box-shadow: 0 4px 0 #fcd34d;
+      color: #b45309;
+      border: 1px solid #fef3c7;
     }
-    .btn-3d-amber:not(:disabled):active,
-    .btn-3d-amber.is-pressed {
-      box-shadow: 0 0px 0 #fcd34d;
+    .btn-pill-amber:not(:disabled):hover {
+      background: #fef3c7;
     }
 
-    .btn-3d-purple {
+    .btn-pill-purple {
       background: #faf5ff;
-      color: #6b21a8;
-      border: 1px solid #e9d5ff;
-      box-shadow: 0 4px 0 #d8b4fe;
+      color: #7e22ce;
+      border: 1px solid #f3e8ff;
     }
-    .btn-3d-purple:not(:disabled):active,
-    .btn-3d-purple.is-pressed {
-      box-shadow: 0 0px 0 #d8b4fe;
+    .btn-pill-purple:not(:disabled):hover {
+      background: #f3e8ff;
     }
 
-    /* Tombol Rata (Terkunci / Sudah Absen) */
-    .btn-flat-locked {
-      transform: translateY(2px);
-      box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.05);
+    .btn-locked-state {
+      opacity: 0.92;
+      box-shadow: none;
     }
   </style>
 </head>
-<body class="min-h-[100dvh] text-slate-800 antialiased flex flex-col justify-between">
+<body class="min-h-[100dvh] text-slate-800 antialiased flex flex-col justify-between selection:bg-blue-600 selection:text-white">
 
-  <!-- Toast Notifikasi -->
+  <!-- Toast Notifikasi Floating Pill -->
   <div id="toast-box" style="top: max(16px, calc(var(--sat) + 8px));" class="fixed left-4 right-4 z-50 flex flex-col items-center pointer-events-none space-y-2"></div>
 
   <!-- Modal Panduan Instalasi Khusus iOS Safari -->
-  <div id="ios-install-modal" class="fixed inset-0 z-50 hidden items-end sm:items-center justify-center bg-slate-900/60 backdrop-blur-sm p-4">
-    <div class="bg-white rounded-3xl max-w-sm w-full p-6 shadow-2xl border border-slate-100 animate-once">
-      <div class="flex items-center justify-between mb-3">
-        <div class="flex items-center gap-2.5">
-          <div class="w-10 h-10 rounded-xl bg-blue-600 text-white flex items-center justify-center text-lg shadow-sm">
+  <div id="ios-install-modal" onclick="if(event.target===this) window.closeIosInstallModal()" class="fixed inset-0 z-50 hidden items-end sm:items-center justify-center bg-slate-950/60 backdrop-blur-md p-4">
+    <div class="bg-white rounded-[28px] max-w-sm w-full p-6 shadow-2xl border border-slate-100 animate-once">
+      <div class="flex items-center justify-between mb-4">
+        <div class="flex items-center gap-3">
+          <div class="w-11 h-11 rounded-2xl bg-gradient-to-br from-slate-800 to-slate-950 text-white flex items-center justify-center text-xl shadow-md">
             <i class="fa-brands fa-apple"></i>
           </div>
           <div>
-            <h3 class="text-sm font-black text-slate-800">Pasang di iPhone / iPad</h3>
-            <p class="text-[11px] text-slate-500">Gratis tanpa App Store</p>
+            <h3 class="text-sm font-extrabold text-slate-900">Pasang di iPhone / iPad</h3>
+            <p class="text-[11px] font-medium text-slate-500">Akses layar penuh tanpa App Store</p>
           </div>
         </div>
-        <button onclick="window.closeIosInstallModal()" class="w-8 h-8 rounded-full bg-slate-100 text-slate-500 flex items-center justify-center hover:bg-slate-200">
+        <button onclick="window.closeIosInstallModal()" class="w-8 h-8 rounded-full bg-slate-100 text-slate-500 flex items-center justify-center hover:bg-slate-200 transition">
           <i class="fa-solid fa-xmark text-xs"></i>
         </button>
       </div>
 
-      <div class="space-y-3 text-xs text-slate-600 bg-slate-50 p-4 rounded-2xl border border-slate-100">
+      <div class="space-y-3 text-xs text-slate-600 bg-slate-50/90 p-4 rounded-2xl border border-slate-200/60">
         <div class="flex items-start gap-3">
           <span class="w-5 h-5 rounded-full bg-blue-600 text-white font-bold text-[11px] flex items-center justify-center shrink-0 mt-0.5">1</span>
-          <p>Pastikan halaman ini dibuka menggunakan aplikasi <strong>Safari</strong> di iPhone/iPad (bukan browser bawaan WhatsApp atau Chrome).</p>
+          <p class="leading-relaxed">Pastikan halaman ini dibuka menggunakan aplikasi <strong>Safari</strong> di iPhone/iPad (bukan browser bawaan WhatsApp atau Chrome).</p>
         </div>
         <div class="flex items-start gap-3">
           <span class="w-5 h-5 rounded-full bg-blue-600 text-white font-bold text-[11px] flex items-center justify-center shrink-0 mt-0.5">2</span>
-          <p>Ketuk ikon <strong>Bagikan (Share)</strong> <span class="inline-flex items-center justify-center px-1.5 py-0.5 bg-white border border-slate-200 rounded text-blue-600 font-bold"><i class="fa-solid fa-arrow-up-from-bracket text-[10px]"></i></span> di bagian bawah layar Safari.</p>
+          <p class="leading-relaxed">Ketuk ikon <strong>Bagikan (Share)</strong> <span class="inline-flex items-center justify-center px-1.5 py-0.5 bg-white border border-slate-200 rounded-md text-blue-600 font-bold shadow-xs"><i class="fa-solid fa-arrow-up-from-bracket text-[10px]"></i></span> di bilah bawah Safari.</p>
         </div>
         <div class="flex items-start gap-3">
           <span class="w-5 h-5 rounded-full bg-blue-600 text-white font-bold text-[11px] flex items-center justify-center shrink-0 mt-0.5">3</span>
-          <p>Geser ke bawah dan pilih <strong>"Tambah ke Layar Utama" (Add to Home Screen)</strong>, lalu ketuk <strong>Tambah</strong>.</p>
+          <p class="leading-relaxed">Gulir ke bawah dan pilih <strong>"Tambah ke Layar Utama" (Add to Home Screen)</strong>, lalu ketuk <strong>Tambah</strong>.</p>
         </div>
       </div>
 
-      <button onclick="window.closeIosInstallModal()" class="btn-3d btn-3d-blue mt-4 w-full py-3 font-bold rounded-xl text-xs">
+      <button onclick="window.closeIosInstallModal()" class="btn-modern btn-modern-blue mt-5 w-full py-3.5 font-bold rounded-2xl text-xs">
         Saya Mengerti
       </button>
     </div>
   </div>
 
-  <!-- Modal Konfirmasi Keluar Saat Masih Ada Antrean Offline -->
-  <div id="logout-confirm-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/60 backdrop-blur-sm p-4">
-    <div class="bg-white rounded-3xl max-w-sm w-full p-6 shadow-2xl border border-slate-100 animate-once text-center space-y-4">
-      <div class="w-12 h-12 mx-auto rounded-2xl bg-amber-100 text-amber-600 flex items-center justify-center text-xl">
-        <i class="fa-solid fa-cloud-arrow-up"></i>
+  <!-- Modal Konfirmasi Keluar Akun -->
+  <div id="logout-confirm-modal" onclick="if(event.target===this) window.closeLogoutConfirmModal()" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/60 backdrop-blur-md p-4">
+    <div class="bg-white rounded-[28px] max-w-sm w-full p-6 shadow-2xl border border-slate-100 animate-once text-center space-y-4">
+      <div id="logout-modal-icon" class="w-14 h-14 mx-auto rounded-2xl bg-rose-50 border border-rose-200 text-rose-600 flex items-center justify-center text-2xl">
+        <i class="fa-solid fa-right-from-bracket"></i>
       </div>
       <div>
-        <h3 class="text-base font-black text-slate-800">Antrean Belum Terkirim</h3>
-        <p class="text-xs text-slate-600 mt-1.5 leading-relaxed">
-          Masih ada data absensi di HP yang sedang menunggu sinyal internet untuk dikirim ke server. Data lokal Anda tetap aman tersimpan di perangkat ini saat keluar.
+        <h3 id="logout-modal-title" class="text-base font-extrabold text-slate-900">Konfirmasi Keluar</h3>
+        <p id="logout-modal-desc" class="text-xs text-slate-600 mt-1.5 leading-relaxed">
+          Apakah Anda yakin ingin keluar dari aplikasi presensi? Anda perlu masuk kembali menggunakan Nama/NIP dan Password untuk mengakses akun ini.
         </p>
       </div>
       <div class="grid grid-cols-2 gap-2.5 pt-1">
-        <button type="button" onclick="window.closeLogoutConfirmModal()" class="py-2.5 px-3 bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold rounded-xl text-xs transition">
+        <button type="button" onclick="window.closeLogoutConfirmModal()" class="py-3 px-3 bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold rounded-2xl text-xs transition">
           Batal
         </button>
-        <button type="button" onclick="window.forceGuruLogout()" class="py-2.5 px-3 bg-rose-600 hover:bg-rose-700 text-white font-bold rounded-xl text-xs transition">
-          Tetap Keluar
+        <button type="button" onclick="window.forceGuruLogout()" class="py-3 px-3 bg-rose-600 hover:bg-rose-700 text-white font-bold rounded-2xl text-xs transition shadow-md shadow-rose-600/20">
+          Ya, Keluar
         </button>
       </div>
     </div>
   </div>
 
   <!-- Kontainer Utama -->
-  <main id="app-root" class="flex-1 w-full max-w-md mx-auto p-4 flex flex-col justify-center"></main>
+  <main id="app-root" class="flex-1 w-full max-w-md mx-auto px-4 py-2 flex flex-col justify-center"></main>
 
   <!-- Footer -->
-  <footer class="text-center py-3 text-[11px] text-slate-400 font-medium">
-    Sistem Presensi Digital Guru &amp; Pegawai • Android &amp; iOS Ready
+  <footer class="text-center py-3 text-[11px] text-slate-400 font-medium tracking-wide">
+    Sistem Presensi Digital • KKG Gugus 05 Terara
   </footer>
 
   <script>
@@ -259,7 +278,7 @@
       schoolDataFetchedAt: 0,
       currentUser: null,
       myRecords: [],
-      recordsByUser: {}, // Penyimpanan riwayat per akun agar tidak kosong saat keluar & masuk lagi
+      recordsByUser: {},
       offlineQueue: []
     };
 
@@ -355,7 +374,7 @@
           start_url: ".",
           display: "standalone",
           background_color: "#ffffff",
-          theme_color: "#1e3a8a",
+          theme_color: "#0f172a",
           icons: [
             { src: officialLogoUrl, sizes: "512x512", type: "image/png", purpose: "any" },
             { src: officialLogoUrl, sizes: "180x180", type: "image/png", purpose: "any" }
@@ -475,13 +494,18 @@
       }
       const el = document.createElement("div");
       const styles = type === "success"
-        ? "bg-emerald-600 text-white border-emerald-500"
+        ? "bg-slate-900/95 text-white border-emerald-500/40"
         : type === "error"
-        ? "bg-rose-600 text-white border-rose-500"
-        : "bg-slate-800 text-white border-slate-700";
-      const icon = type === "success" ? "fa-circle-check" : type === "error" ? "fa-circle-xmark" : "fa-circle-info";
-      el.className = `pointer-events-auto px-4 py-3 rounded-2xl shadow-xl border text-xs font-bold flex items-center gap-2.5 max-w-sm w-full animate-once ${styles}`;
-      el.innerHTML = `<i class="fa-solid ${icon} text-base shrink-0"></i><span class="flex-1 leading-snug">${escapeHTML(msg)}</span>`;
+        ? "bg-rose-600/95 text-white border-rose-400/50"
+        : "bg-slate-900/95 text-white border-blue-400/40";
+      const iconBg = type === "success"
+        ? "bg-emerald-500/20 text-emerald-400"
+        : type === "error"
+        ? "bg-white/20 text-white"
+        : "bg-blue-500/20 text-blue-400";
+      const icon = type === "success" ? "fa-check" : type === "error" ? "fa-exclamation" : "fa-info";
+      el.className = `pointer-events-auto px-4 py-3 rounded-2xl shadow-2xl backdrop-blur-md border text-xs font-semibold flex items-center gap-3 max-w-sm w-full animate-once ${styles}`;
+      el.innerHTML = `<span class="w-6 h-6 rounded-full ${iconBg} flex items-center justify-center shrink-0"><i class="fa-solid ${icon} text-[11px]"></i></span><span class="flex-1 leading-snug">${escapeHTML(msg)}</span>`;
       box.appendChild(el);
       setTimeout(() => {
         el.style.opacity = "0";
@@ -547,6 +571,46 @@
       };
     }
 
+    function getTimeSessionContext(dateObj = new Date()) {
+      const nowTime = getNowTimeStr(dateObj);
+      const entryLimit = appState.schoolConfig.entryTimeLimit || "07:15:00";
+      const exitCheck = canCheckOutNow(dateObj);
+
+      if (exitCheck.allowed) {
+        return {
+          label: "Sesi Pulang • Sudah Dibuka",
+          badgeClass: "bg-blue-50 text-blue-700 border-blue-200/80",
+          dotClass: "bg-blue-500"
+        };
+      }
+      if (nowTime <= entryLimit) {
+        return {
+          label: "Sesi Pagi • Tepat Waktu",
+          badgeClass: "bg-emerald-50 text-emerald-700 border-emerald-200/80",
+          dotClass: "bg-emerald-500"
+        };
+      }
+      return {
+        label: "Jam Kerja Berlangsung",
+        badgeClass: "bg-amber-50 text-amber-700 border-amber-200/80",
+        dotClass: "bg-amber-500"
+      };
+    }
+
+    function getGreetingByHour(dateObj = new Date()) {
+      const h = dateObj.getHours();
+      if (h < 11) return "Selamat Pagi";
+      if (h < 15) return "Selamat Siang";
+      if (h < 18) return "Selamat Sore";
+      return "Selamat Malam";
+    }
+
+    function getInitials(name) {
+      const parts = String(name || "G").trim().split(/\s+/);
+      if (parts.length === 1) return parts[0].substring(0, 2).toUpperCase();
+      return (parts[0][0] + parts[1][0]).toUpperCase();
+    }
+
     async function fetchWithTimeout(url, options = {}, timeoutMs = 18000) {
       const controller = new AbortController();
       const timer = setTimeout(() => controller.abort(), timeoutMs);
@@ -560,7 +624,6 @@
       }
     }
 
-    // Keep-warm ping ringan saat aplikasi dibuka agar Google Apps Script langsung bangun
     function wakeUpBackendServer() {
       fetch(`${SERVER_URL}?action=ping&_t=${Date.now()}`, { mode: "no-cors" }).catch(() => {});
     }
@@ -578,7 +641,7 @@
       return Math.round(R * c);
     }
 
-    // Strategi GPS Dua Tahap (Tahap 1: Fast Lock 1-2 dtk, Tahap 2: High Accuracy Watch)
+    // Strategi GPS Dua Tahap
     window.startContinuousGpsTracking = function() {
       const cfg = appState.schoolConfig || {};
       if (!cfg.useGpsLocation) {
@@ -625,14 +688,12 @@
         updateGpsBannersDom();
       };
 
-      // Tahap 1: Kunci cepat via Wi-Fi / menara seluler (A-GPS) agar HP dalam ruangan tidak menunggu lama
       navigator.geolocation.getCurrentPosition(
         updateFromPosition,
         () => {},
         { enableHighAccuracy: false, timeout: 4000, maximumAge: 60000 }
       );
 
-      // Tahap 2: Perhalus akurasi satelit di latar belakang
       gpsWatchId = navigator.geolocation.watchPosition(
         updateFromPosition,
         () => {
@@ -678,7 +739,6 @@
           return;
         }
 
-        // Gunakan cache GPS hingga 3 menit (180.000 ms) + toleransi akurasi dalam ruangan (maks 20m)
         if (cachedGpsPosition && (Date.now() - cachedGpsPosition.timestamp) < 180000) {
           const rawDist = calculateDistanceMeters(cachedGpsPosition.lat, cachedGpsPosition.lng, targetLat, targetLng);
           const accBuffer = Math.min(20, Math.round((cachedGpsPosition.accuracy || 0) * 0.3));
@@ -869,7 +929,6 @@
 
           const merged = [...serverRecords];
 
-          // Pertahankan data lokal yang baru dikirim (< 3 menit lalu) atau masih antre agar tidak hilang saat reload
           appState.myRecords.forEach(loc => {
             const normDate = normalizeDateStr(loc.date);
             if (!normDate) return;
@@ -978,7 +1037,6 @@
         showToast("Antrean absensi berhasil terkirim ke server Google Sheets!", "success");
       }
 
-      // Exponential Backoff jika masih ada antrean yang gagal
       if (appState.offlineQueue.length > 0) {
         queueRetryAttempt++;
         const nextDelay = Math.min(60000, 8000 * Math.pow(1.6, queueRetryAttempt));
@@ -990,9 +1048,9 @@
       const badge = document.getElementById("sync-status-badge");
       if (!badge) return;
       if (isLoading) {
-        badge.innerHTML = `<i class="fa-solid fa-spinner fa-spin mr-1 text-blue-600"></i> Memuat data sekolah...`;
+        badge.innerHTML = `<i class="fa-solid fa-spinner fa-spin mr-1.5 text-blue-600"></i> Memuat data sekolah...`;
       } else {
-        badge.innerHTML = `<i class="fa-solid fa-circle-check text-emerald-600 mr-1"></i> Terhubung ke Server (${appState.employees.length} Pegawai)`;
+        badge.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-emerald-500 mr-1.5 animate-pulse"></span> Server Aktif • ${appState.employees.length} Pegawai`;
       }
     }
 
@@ -1060,7 +1118,6 @@
 
       let matched = findMatchedEmployee();
 
-      // Jika password baru saja diubah admin, coba segarkan master 1x sebelum menolak
       if (!matched) {
         await fetchSchoolDataAndEmployees(school, true, true);
         matched = findMatchedEmployee();
@@ -1068,7 +1125,7 @@
 
       if (btn) {
         btn.disabled = false;
-        btn.innerHTML = `<i class="fa-solid fa-right-to-bracket mr-2"></i> Masuk &amp; Mulai Presensi`;
+        btn.innerHTML = `<span>Masuk &amp; Mulai Presensi</span> <i class="fa-solid fa-arrow-right ml-2 text-xs"></i>`;
       }
 
       if (!matched) {
@@ -1083,7 +1140,6 @@
         position: matched.position || "Guru"
       };
 
-      // Pulihkan riwayat lokal milik akun ini agar tidak kosong saat masuk lagi
       const uKey = getUserCacheKey(appState.currentUser);
       appState.myRecords = (uKey && Array.isArray(appState.recordsByUser[uKey]))
         ? [...appState.recordsByUser[uKey]]
@@ -1099,15 +1155,35 @@
 
     window.handleGuruLogout = function() {
       triggerHapticFeedback();
+      const modal = document.getElementById("logout-confirm-modal");
+      const iconEl = document.getElementById("logout-modal-icon");
+      const titleEl = document.getElementById("logout-modal-title");
+      const descEl = document.getElementById("logout-modal-desc");
+
       if (appState.offlineQueue.length > 0) {
-        const modal = document.getElementById("logout-confirm-modal");
-        if (modal) {
-          modal.classList.remove("hidden");
-          modal.classList.add("flex");
+        if (iconEl) {
+          iconEl.className = "w-14 h-14 mx-auto rounded-2xl bg-amber-50 border border-amber-200 text-amber-600 flex items-center justify-center text-2xl";
+          iconEl.innerHTML = `<i class="fa-solid fa-cloud-arrow-up"></i>`;
         }
-        return;
+        if (titleEl) titleEl.textContent = "Yakin Ingin Keluar?";
+        if (descEl) {
+          descEl.textContent = `Masih ada ${appState.offlineQueue.length} data absensi di HP yang menunggu sinyal internet untuk dikirim ke server. Data lokal Anda tetap aman tersimpan di perangkat ini saat keluar.`;
+        }
+      } else {
+        if (iconEl) {
+          iconEl.className = "w-14 h-14 mx-auto rounded-2xl bg-rose-50 border border-rose-200 text-rose-600 flex items-center justify-center text-2xl";
+          iconEl.innerHTML = `<i class="fa-solid fa-right-from-bracket"></i>`;
+        }
+        if (titleEl) titleEl.textContent = "Konfirmasi Keluar";
+        if (descEl) {
+          descEl.textContent = "Apakah Anda yakin ingin keluar dari aplikasi presensi? Anda perlu masuk kembali untuk melakukan presensi berikutnya.";
+        }
       }
-      window.forceGuruLogout();
+
+      if (modal) {
+        modal.classList.remove("hidden");
+        modal.classList.add("flex");
+      }
     };
 
     window.closeLogoutConfirmModal = function() {
@@ -1121,7 +1197,6 @@
     window.forceGuruLogout = function() {
       window.closeLogoutConfirmModal();
       stopContinuousGpsTracking();
-      // Simpan riwayat ke recordsByUser sebelum keluar, dan JANGAN hapus offlineQueue agar antrean tetap terkirim
       saveState();
       appState.currentUser = null;
       appState.myRecords = [];
@@ -1253,7 +1328,6 @@
 
       updateDashboardDom();
 
-      // Random Jitter (500ms - 3500ms) agar ratusan guru tidak menabrak Google Apps Script di milidetik yang sama
       const jitterMs = 500 + Math.floor(Math.random() * 3000);
       setTimeout(() => {
         processOfflineQueue(false);
@@ -1261,7 +1335,7 @@
     };
 
     // =========================================================================
-    // PEMBARUAN DOM TERARAH (ANTI-KEDIP & SUPER RINGAN)
+    // PEMBARUAN DOM TERARAH (MODERN NEO-BENTO UI)
     // =========================================================================
     function updateSchoolDropdownDom() {
       const sel = document.getElementById("school-select-dropdown");
@@ -1287,52 +1361,66 @@
       const gpsEnabled = Boolean(cfg.useGpsLocation);
       const maxRadius = Math.max(10, Number(cfg.schoolRadius) || 100);
 
+      // Pill badge di halaman Login
       const loginBadge = document.getElementById("login-gps-badge");
       if (loginBadge) {
         if (gpsEnabled) {
-          loginBadge.className = "mt-2 text-[11px] font-bold text-emerald-700 bg-emerald-50 border border-emerald-200 px-3 py-1.5 rounded-xl flex items-center justify-center gap-1.5";
-          loginBadge.innerHTML = `<i class="fa-solid fa-location-dot text-emerald-600"></i> <span>Wajib Lokasi Sekolah Aktif (Radius ${maxRadius}m)</span>`;
+          loginBadge.className = "mt-3 inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full text-[11px] font-bold text-emerald-700 bg-emerald-50 border border-emerald-200/80";
+          loginBadge.innerHTML = `<span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span> <span>Wajib Lokasi Sekolah (Radius ${maxRadius}m)</span>`;
         } else {
-          loginBadge.className = "mt-2 text-[11px] font-semibold text-slate-600 bg-slate-100 border border-slate-200 px-3 py-1.5 rounded-xl flex items-center justify-center gap-1.5";
-          loginBadge.innerHTML = `<i class="fa-solid fa-globe text-blue-600"></i> <span>Presensi Bebas Lokasi (GPS Tidak Diwajibkan)</span>`;
+          loginBadge.className = "mt-3 inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full text-[11px] font-semibold text-slate-600 bg-slate-100/90 border border-slate-200/80";
+          loginBadge.innerHTML = `<i class="fa-solid fa-location-slash text-slate-500 text-xs"></i> <span>GPS Tidak Aktif (Presensi Bebas Lokasi)</span>`;
         }
       }
 
+      // Radar Pill Bar di Dashboard
       const dashBanner = document.getElementById("dash-gps-status-banner");
       if (dashBanner) {
         if (!gpsEnabled) {
-          dashBanner.className = "p-2.5 rounded-xl bg-slate-50 border border-slate-200 text-slate-600 text-[11px] font-semibold flex items-center justify-center gap-1.5";
-          dashBanner.innerHTML = `<i class="fa-solid fa-globe text-blue-600"></i> <span>Mode Bebas Lokasi (Validasi GPS Sekolah Nonaktif)</span>`;
+          dashBanner.className = "px-3.5 py-2.5 rounded-2xl bg-slate-100/90 border border-slate-200/80 text-slate-600 text-[11px] font-bold flex items-center justify-center gap-2";
+          dashBanner.innerHTML = `<i class="fa-solid fa-location-slash text-slate-500"></i> <span>GPS Tidak Aktif</span>`;
           return;
         }
 
         if (gpsLiveState.status === "locked") {
           const dist = gpsLiveState.distance;
-          if (dist !== null && dist <= maxRadius) {
-            dashBanner.className = "p-2.5 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-[11px] font-bold flex items-center justify-between gap-2";
+          const accBuffer = Math.min(20, Math.round((gpsLiveState.accuracy || 0) * 0.3));
+          const effectiveDist = dist !== null ? Math.max(0, dist - accBuffer) : null;
+
+          if (effectiveDist !== null && effectiveDist <= maxRadius) {
+            dashBanner.className = "px-3.5 py-2.5 rounded-2xl bg-emerald-50/95 border border-emerald-300 text-emerald-800 text-[11px] font-bold flex items-center justify-between gap-2";
             dashBanner.innerHTML = `
-              <span class="flex items-center gap-1.5"><i class="fa-solid fa-location-dot text-emerald-600"></i> Di Dalam Radius Sekolah (${dist}m / ${maxRadius}m)</span>
-              <span class="text-[10px] font-mono bg-white px-2 py-0.5 rounded-md border border-emerald-200">GPS Akurat</span>
+              <span class="flex items-center gap-2">
+                <span class="relative flex h-2.5 w-2.5 shrink-0">
+                  <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
+                  <span class="relative inline-flex rounded-full h-2.5 w-2.5 bg-emerald-600"></span>
+                </span>
+                <span>Lokasi Terkunci (${dist}m / ${maxRadius}m)</span>
+              </span>
+              <span class="text-[10px] font-clock bg-emerald-600 text-white px-2 py-0.5 rounded-lg shadow-2xs shrink-0"><i class="fa-solid fa-lock text-[9px] mr-1"></i>Terkunci</span>
             `;
           } else if (dist !== null) {
-            dashBanner.className = "p-2.5 rounded-xl bg-rose-50 border border-rose-200 text-rose-800 text-[11px] font-bold flex items-center justify-between gap-2";
+            dashBanner.className = "px-3.5 py-2.5 rounded-2xl bg-rose-50/95 border border-rose-300 text-rose-800 text-[11px] font-bold flex items-center justify-between gap-2";
             dashBanner.innerHTML = `
-              <span class="flex items-center gap-1.5"><i class="fa-solid fa-triangle-exclamation text-rose-600"></i> Di Luar Area Sekolah (${dist}m / maks ${maxRadius}m)</span>
-              <button type="button" onclick="window.startContinuousGpsTracking()" class="text-[10px] underline font-extrabold shrink-0">Cek Ulang</button>
+              <span class="flex items-center gap-2">
+                <span class="w-2.5 h-2.5 rounded-full bg-rose-600 animate-pulse shrink-0"></span>
+                <span>Belum Masuk Koordinat (${dist}m / maks ${maxRadius}m)</span>
+              </span>
+              <button type="button" onclick="window.startContinuousGpsTracking()" class="px-2 py-0.5 bg-rose-600 text-white rounded-lg text-[10px] font-extrabold shrink-0">Cek Ulang</button>
             `;
           } else {
-            dashBanner.className = "p-2.5 rounded-xl bg-amber-50 border border-amber-200 text-amber-800 text-[11px] font-bold flex items-center justify-center gap-1.5";
-            dashBanner.innerHTML = `<i class="fa-solid fa-circle-exclamation text-amber-600"></i> <span>Koordinat sekolah belum diatur oleh Admin</span>`;
+            dashBanner.className = "px-3.5 py-2.5 rounded-2xl bg-amber-50/90 border border-amber-200/80 text-amber-800 text-[11px] font-bold flex items-center justify-center gap-2";
+            dashBanner.innerHTML = `<i class="fa-solid fa-circle-exclamation text-amber-600"></i> <span>Koordinat sekolah belum diatur Admin</span>`;
           }
         } else if (gpsLiveState.status === "error") {
-          dashBanner.className = "p-2.5 rounded-xl bg-rose-50 border border-rose-200 text-rose-800 text-[11px] font-bold flex items-center justify-between gap-2";
+          dashBanner.className = "px-3.5 py-2.5 rounded-2xl bg-rose-50/95 border border-rose-300 text-rose-800 text-[11px] font-bold flex items-center justify-between gap-2";
           dashBanner.innerHTML = `
-            <span class="flex items-center gap-1.5"><i class="fa-solid fa-location-crosshairs text-rose-600"></i> ${escapeHTML(gpsLiveState.errorText || "GPS tidak aktif")}</span>
-            <button type="button" onclick="window.startContinuousGpsTracking()" class="text-[10px] underline font-extrabold shrink-0">Aktifkan</button>
+            <span class="flex items-center gap-2"><i class="fa-solid fa-location-crosshairs text-rose-600"></i> ${escapeHTML(gpsLiveState.errorText || "GPS tidak aktif")}</span>
+            <button type="button" onclick="window.startContinuousGpsTracking()" class="px-2 py-0.5 bg-rose-600 text-white rounded-lg text-[10px] font-extrabold shrink-0">Aktifkan</button>
           `;
         } else {
-          dashBanner.className = "p-2.5 rounded-xl bg-blue-50 border border-blue-200 text-blue-800 text-[11px] font-bold flex items-center justify-center gap-1.5";
-          dashBanner.innerHTML = `<i class="fa-solid fa-spinner fa-spin text-blue-600"></i> <span>Mendeteksi titik koordinat lokasi HP...</span>`;
+          dashBanner.className = "px-3.5 py-2.5 rounded-2xl bg-blue-50/90 border border-blue-200/80 text-blue-800 text-[11px] font-bold flex items-center justify-center gap-2";
+          dashBanner.innerHTML = `<i class="fa-solid fa-satellite-dish fa-spin text-blue-600"></i> <span>Mendeteksi titik koordinat HP...</span>`;
         }
       }
     }
@@ -1350,8 +1438,8 @@
       const btnEl = document.getElementById("offline-queue-btn");
       if (textEl) {
         textEl.textContent = isSyncingQueue
-          ? `Mengirim ${count} antrean absensi ke Google Sheets...`
-          : `${count} absensi tersimpan di HP (menunggu koneksi server)`;
+          ? `Mengirim ${count} antrean absensi ke server...`
+          : `${count} absensi tersimpan lokal (menunggu internet)`;
       }
       if (btnEl) {
         btnEl.disabled = isSyncingQueue;
@@ -1363,98 +1451,137 @@
 
     function updateDashboardDom() {
       if (!appState.currentUser) return;
-      const todayStr = getTodayDateStr();
+      const now = new Date();
+      const todayStr = getTodayDateStr(now);
       const todayRec = appState.myRecords.find(r => normalizeDateStr(r.date) === todayStr);
-      const exitCheck = canCheckOutNow();
+      const exitCheck = canCheckOutNow(now);
+      const sessionCtx = getTimeSessionContext(now);
       const lock = getDailyLockState(todayRec);
       lastExitAllowedState = exitCheck.allowed;
+
+      // Badge indikator sesi waktu real-time
+      const sessionBadge = document.getElementById("session-status-badge");
+      if (sessionBadge) {
+        sessionBadge.className = `inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-bold border ${sessionCtx.badgeClass}`;
+        sessionBadge.innerHTML = `<span class="w-1.5 h-1.5 rounded-full ${sessionCtx.dotClass}"></span> <span>${escapeHTML(sessionCtx.label)}</span>`;
+      }
 
       const dateEl = document.getElementById("dash-date-label");
       if (dateEl) dateEl.textContent = formatDateIndo(todayStr);
 
+      const greetEl = document.getElementById("dash-greeting-text");
+      if (greetEl) greetEl.textContent = `${getGreetingByHour(now)},`;
+
       const inEl = document.getElementById("dash-check-in");
-      if (inEl) inEl.textContent = todayRec && todayRec.check_in && todayRec.check_in !== "-" ? `${todayRec.check_in} WITA` : "--:--:--";
+      if (inEl) inEl.textContent = todayRec && todayRec.check_in && todayRec.check_in !== "-" ? todayRec.check_in : "--:--:--";
 
       const outEl = document.getElementById("dash-check-out");
-      if (outEl) outEl.textContent = todayRec && todayRec.check_out && todayRec.check_out !== "-" ? `${todayRec.check_out} WITA` : "--:--:--";
+      if (outEl) outEl.textContent = todayRec && todayRec.check_out && todayRec.check_out !== "-" ? todayRec.check_out : "--:--:--";
 
       const statusEl = document.getElementById("dash-status");
       if (statusEl) {
         statusEl.textContent = todayRec ? todayRec.status : "Belum Absen";
-        statusEl.className = `text-xs font-extrabold uppercase mt-0.5 block ${
+        statusEl.className = `text-xs font-extrabold uppercase mt-1 block truncate ${
           !todayRec ? "text-slate-400" :
-          todayRec.status === "Hadir" ? "text-emerald-700" :
-          todayRec.status === "Terlambat" ? "text-amber-600" : "text-purple-700"
+          todayRec.status === "Hadir" ? "text-emerald-600" :
+          todayRec.status === "Terlambat" ? "text-amber-600" : "text-purple-600"
         }`;
       }
 
+      // Tombol Utama Masuk (Modern Tactile)
       const btnIn = document.getElementById("btn-absen-masuk");
       if (btnIn) {
         btnIn.disabled = lock.lockIn;
         if (lock.hasCheckedIn) {
-          btnIn.className = "btn-3d btn-flat-locked py-4 px-3 bg-emerald-50 text-emerald-800 border-2 border-emerald-400 font-black rounded-2xl flex flex-col items-center justify-center cursor-not-allowed";
+          btnIn.className = "btn-modern btn-locked-state py-4 px-3 bg-emerald-50/90 text-emerald-800 border border-emerald-200 font-extrabold rounded-[22px] flex flex-col items-center justify-center cursor-not-allowed";
           btnIn.innerHTML = `
-            <span class="text-sm flex items-center"><i class="fa-solid fa-circle-check text-emerald-600 mr-1.5 text-base"></i> DATA BERHASIL TERSIMPAN</span>
-            <span class="text-[10px] font-bold text-emerald-700 mt-0.5">Masuk pukul ${escapeHTML(todayRec.check_in)} WITA</span>
+            <div class="w-9 h-9 rounded-full bg-emerald-500 text-white flex items-center justify-center mb-1.5 shadow-sm">
+              <i class="fa-solid fa-check text-sm"></i>
+            </div>
+            <span class="text-xs font-extrabold tracking-tight">SUDAH MASUK</span>
+            <span class="text-[10px] font-clock font-bold text-emerald-700 mt-0.5">${escapeHTML(todayRec.check_in)} WITA</span>
           `;
         } else if (lock.isLeaveStatus) {
-          btnIn.className = "btn-3d btn-flat-locked py-4 px-3 bg-slate-100 text-slate-400 border border-slate-200 font-black rounded-2xl flex flex-col items-center justify-center cursor-not-allowed";
+          btnIn.className = "btn-modern btn-locked-state py-4 px-3 bg-slate-100 text-slate-400 border border-slate-200/80 font-extrabold rounded-[22px] flex flex-col items-center justify-center cursor-not-allowed";
           btnIn.innerHTML = `
-            <span class="text-sm flex items-center"><i class="fa-solid fa-lock mr-1.5 text-base"></i> ABSEN MASUK</span>
-            <span class="text-[10px] font-semibold mt-0.5">Terkunci (${escapeHTML(todayRec.status)})</span>
+            <div class="w-9 h-9 rounded-full bg-slate-200 text-slate-400 flex items-center justify-center mb-1.5">
+              <i class="fa-solid fa-lock text-xs"></i>
+            </div>
+            <span class="text-xs font-extrabold">ABSEN MASUK</span>
+            <span class="text-[10px] font-medium mt-0.5">Terkunci (${escapeHTML(todayRec.status)})</span>
           `;
         } else {
-          btnIn.className = "btn-3d btn-3d-emerald py-4 px-4 font-black rounded-2xl flex flex-col items-center justify-center";
+          btnIn.className = "btn-modern btn-modern-emerald py-4 px-3 font-extrabold rounded-[22px] flex flex-col items-center justify-center cursor-pointer";
           btnIn.innerHTML = `
-            <span class="text-sm flex items-center"><i class="fa-solid fa-right-to-bracket mr-2 text-base"></i> ABSEN MASUK</span>
-            <span class="text-[10px] font-normal opacity-90 mt-0.5">Batas ${escapeHTML(appState.schoolConfig.entryTimeLimit || "07:15:00")} WITA</span>
+            <div class="w-9 h-9 rounded-full bg-white/20 text-white flex items-center justify-center mb-1.5 backdrop-blur-xs">
+              <i class="fa-solid fa-right-to-bracket text-sm"></i>
+            </div>
+            <span class="text-xs font-extrabold tracking-wide">ABSEN MASUK</span>
+            <span class="text-[10px] font-medium text-emerald-50 mt-0.5">Batas ${escapeHTML(appState.schoolConfig.entryTimeLimit || "07:15:00")}</span>
           `;
         }
       }
 
+      // Tombol Utama Pulang (Modern Tactile)
       const btnOut = document.getElementById("btn-absen-pulang");
       if (btnOut) {
         btnOut.disabled = lock.lockOut;
         if (lock.hasCheckedOut) {
-          btnOut.className = "btn-3d btn-flat-locked py-4 px-3 bg-blue-50 text-blue-800 border-2 border-blue-400 font-black rounded-2xl flex flex-col items-center justify-center cursor-not-allowed";
+          btnOut.className = "btn-modern btn-locked-state py-4 px-3 bg-blue-50/90 text-blue-800 border border-blue-200 font-extrabold rounded-[22px] flex flex-col items-center justify-center cursor-not-allowed";
           btnOut.innerHTML = `
-            <span class="text-sm flex items-center"><i class="fa-solid fa-circle-check text-blue-600 mr-1.5 text-base"></i> DATA BERHASIL TERSIMPAN</span>
-            <span class="text-[10px] font-bold text-blue-700 mt-0.5">Pulang pukul ${escapeHTML(todayRec.check_out)} WITA</span>
+            <div class="w-9 h-9 rounded-full bg-blue-600 text-white flex items-center justify-center mb-1.5 shadow-sm">
+              <i class="fa-solid fa-check text-sm"></i>
+            </div>
+            <span class="text-xs font-extrabold tracking-tight">SUDAH PULANG</span>
+            <span class="text-[10px] font-clock font-bold text-blue-700 mt-0.5">${escapeHTML(todayRec.check_out)} WITA</span>
           `;
         } else if (lock.isLeaveStatus) {
-          btnOut.className = "btn-3d btn-flat-locked py-4 px-3 bg-slate-100 text-slate-400 border border-slate-200 font-black rounded-2xl flex flex-col items-center justify-center cursor-not-allowed";
+          btnOut.className = "btn-modern btn-locked-state py-4 px-3 bg-slate-100 text-slate-400 border border-slate-200/80 font-extrabold rounded-[22px] flex flex-col items-center justify-center cursor-not-allowed";
           btnOut.innerHTML = `
-            <span class="text-sm flex items-center"><i class="fa-solid fa-lock mr-1.5 text-base"></i> ABSEN PULANG</span>
-            <span class="text-[10px] font-semibold mt-0.5">Terkunci (${escapeHTML(todayRec.status)})</span>
+            <div class="w-9 h-9 rounded-full bg-slate-200 text-slate-400 flex items-center justify-center mb-1.5">
+              <i class="fa-solid fa-lock text-xs"></i>
+            </div>
+            <span class="text-xs font-extrabold">ABSEN PULANG</span>
+            <span class="text-[10px] font-medium mt-0.5">Terkunci (${escapeHTML(todayRec.status)})</span>
           `;
         } else if (!lock.hasCheckedIn) {
-          btnOut.className = "btn-3d btn-flat-locked py-4 px-4 bg-slate-100 text-slate-400 border border-slate-200 font-black rounded-2xl flex flex-col items-center justify-center cursor-not-allowed";
+          btnOut.className = "btn-modern btn-locked-state py-4 px-3 bg-slate-100 text-slate-400 border border-slate-200/80 font-extrabold rounded-[22px] flex flex-col items-center justify-center cursor-not-allowed";
           btnOut.innerHTML = `
-            <span class="text-sm flex items-center"><i class="fa-solid fa-lock mr-2 text-base"></i> ABSEN PULANG</span>
-            <span class="text-[10px] font-semibold mt-0.5">Wajib Absen Masuk dulu</span>
+            <div class="w-9 h-9 rounded-full bg-slate-200 text-slate-400 flex items-center justify-center mb-1.5">
+              <i class="fa-solid fa-lock text-xs"></i>
+            </div>
+            <span class="text-xs font-extrabold">ABSEN PULANG</span>
+            <span class="text-[10px] font-medium mt-0.5">Absen Masuk dulu</span>
           `;
         } else if (exitCheck.allowed) {
-          btnOut.className = "btn-3d btn-3d-blue py-4 px-4 font-black rounded-2xl flex flex-col items-center justify-center cursor-pointer";
+          btnOut.className = "btn-modern btn-modern-blue py-4 px-3 font-extrabold rounded-[22px] flex flex-col items-center justify-center cursor-pointer";
           btnOut.innerHTML = `
-            <span class="text-sm flex items-center"><i class="fa-solid fa-right-from-bracket mr-2 text-base"></i> ABSEN PULANG</span>
-            <span class="text-[10px] font-normal opacity-90 mt-0.5">Sudah waktunya pulang</span>
+            <div class="w-9 h-9 rounded-full bg-white/20 text-white flex items-center justify-center mb-1.5 backdrop-blur-xs">
+              <i class="fa-solid fa-right-from-bracket text-sm"></i>
+            </div>
+            <span class="text-xs font-extrabold tracking-wide">ABSEN PULANG</span>
+            <span class="text-[10px] font-medium text-blue-100 mt-0.5">Sudah dibuka</span>
           `;
         } else {
-          btnOut.className = "btn-3d btn-flat-locked py-4 px-4 bg-slate-200 text-slate-500 font-black rounded-2xl flex flex-col items-center justify-center cursor-not-allowed";
+          btnOut.className = "btn-modern btn-locked-state py-4 px-3 bg-slate-100 text-slate-500 border border-slate-200/80 font-extrabold rounded-[22px] flex flex-col items-center justify-center cursor-not-allowed";
           btnOut.innerHTML = `
-            <span class="text-sm flex items-center"><i class="fa-solid fa-lock mr-2 text-base"></i> ABSEN PULANG</span>
-            <span class="text-[10px] font-semibold mt-0.5">Dibuka pukul ${escapeHTML(exitCheck.exitLimit)} WITA</span>
+            <div class="w-9 h-9 rounded-full bg-slate-200/80 text-slate-500 flex items-center justify-center mb-1.5">
+              <i class="fa-solid fa-clock text-xs"></i>
+            </div>
+            <span class="text-xs font-extrabold">ABSEN PULANG</span>
+            <span class="text-[10px] font-medium mt-0.5">Pukul ${escapeHTML(exitCheck.exitLimit)}</span>
           `;
         }
       }
 
+      // Pill Keterangan Tidak Hadir
       const leaveBtns = document.querySelectorAll(".btn-leave-status");
       leaveBtns.forEach(btn => {
         btn.disabled = lock.lockLeave;
         if (lock.lockLeave) {
-          btn.classList.add("opacity-45", "cursor-not-allowed", "btn-flat-locked");
+          btn.classList.add("opacity-40", "cursor-not-allowed");
         } else {
-          btn.classList.remove("opacity-45", "cursor-not-allowed", "btn-flat-locked");
+          btn.classList.remove("opacity-40", "cursor-not-allowed");
         }
       });
 
@@ -1462,30 +1589,64 @@
       if (leaveHint) {
         leaveHint.textContent = lock.lockLeave
           ? `Presensi hari ini telah tercatat (${todayRec.status}) dan terkunci.`
-          : "Pilih keterangan jika tidak dapat hadir ke sekolah hari ini:";
+          : "Keterangan jika tidak hadir ke sekolah:";
       }
 
-      const tbody = document.getElementById("history-table-body");
-      if (tbody) {
+      // Riwayat Presensi Berbentuk Daftar Kartu Timeline Vertikal
+      const historyListEl = document.getElementById("history-cards-list");
+      if (historyListEl) {
         if (appState.myRecords.length === 0) {
-          tbody.innerHTML = `<tr><td colspan="4" class="p-6 text-center text-slate-400">Belum ada riwayat presensi tercatat.</td></tr>`;
+          historyListEl.innerHTML = `
+            <div class="py-10 px-4 text-center">
+              <div class="w-12 h-12 rounded-2xl bg-slate-100 text-slate-400 flex items-center justify-center mx-auto mb-2.5 text-lg">
+                <i class="fa-regular fa-calendar"></i>
+              </div>
+              <p class="text-xs font-bold text-slate-500">Belum ada riwayat presensi</p>
+              <p class="text-[11px] text-slate-400 mt-0.5">Catatan kehadiran Anda akan muncul di sini.</p>
+            </div>
+          `;
         } else {
-          tbody.innerHTML = appState.myRecords.map(r => `
-            <tr class="hover:bg-slate-50/70">
-              <td class="p-3 font-semibold text-slate-700">
-                ${escapeHTML(formatDateIndo(r.date))}
-                ${r.pendingSync ? `<span class="ml-1 inline-block px-1.5 py-0.5 bg-amber-100 text-amber-800 rounded text-[9px] font-bold">Antre</span>` : ""}
-              </td>
-              <td class="p-3 text-center font-mono font-bold text-emerald-700">${escapeHTML(r.check_in || "-")}</td>
-              <td class="p-3 text-center font-mono font-bold text-blue-700">${escapeHTML(r.check_out || "-")}</td>
-              <td class="p-3 text-center">
-                <span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold uppercase ${
-                  r.status === "Hadir" ? "bg-emerald-100 text-emerald-700" :
-                  r.status === "Terlambat" ? "bg-amber-100 text-amber-700" : "bg-purple-100 text-purple-700"
-                }">${escapeHTML(r.status)}</span>
-              </td>
-            </tr>
-          `).join("");
+          historyListEl.innerHTML = appState.myRecords.map(r => {
+            const statusBadge = r.status === "Hadir"
+              ? "bg-emerald-50 text-emerald-700 border-emerald-200/80"
+              : r.status === "Terlambat"
+              ? "bg-amber-50 text-amber-700 border-amber-200/80"
+              : "bg-purple-50 text-purple-700 border-purple-200/80";
+
+            const accentBar = r.status === "Hadir"
+              ? "bg-emerald-500"
+              : r.status === "Terlambat"
+              ? "bg-amber-500"
+              : "bg-purple-500";
+
+            const hasIn = r.check_in && r.check_in !== "-";
+            const hasOut = r.check_out && r.check_out !== "-";
+
+            return `
+              <div class="relative overflow-hidden p-3.5 pl-4 rounded-2xl bg-white hover:bg-slate-50/90 border border-slate-200/70 shadow-2xs transition flex items-center justify-between gap-3">
+                <span class="absolute left-0 top-2.5 bottom-2.5 w-1 rounded-r-full ${accentBar}"></span>
+                <div class="min-w-0">
+                  <div class="flex items-center gap-1.5 flex-wrap">
+                    <p class="text-xs font-extrabold text-slate-800 truncate">${escapeHTML(formatDateIndo(r.date))}</p>
+                    ${r.pendingSync ? `<span class="inline-flex items-center gap-1 px-1.5 py-0.5 bg-amber-100 text-amber-800 rounded-md text-[9px] font-bold"><i class="fa-solid fa-clock-rotate-left text-[8px]"></i> Antre</span>` : ""}
+                  </div>
+                  <div class="flex items-center gap-2.5 mt-1.5 text-[11px] font-clock">
+                    <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md ${hasIn ? "bg-emerald-50/80 text-emerald-700 font-bold" : "bg-slate-100 text-slate-400"}">
+                      <i class="fa-solid fa-arrow-right-to-bracket text-[9px] opacity-80"></i>
+                      ${escapeHTML(r.check_in || "--:--")}
+                    </span>
+                    <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md ${hasOut ? "bg-blue-50/80 text-blue-700 font-bold" : "bg-slate-100 text-slate-400"}">
+                      <i class="fa-solid fa-arrow-right-from-bracket text-[9px] opacity-80"></i>
+                      ${escapeHTML(r.check_out || "--:--")}
+                    </span>
+                  </div>
+                </div>
+                <span class="px-2.5 py-1 rounded-xl border text-[10px] font-extrabold uppercase tracking-wide shrink-0 ${statusBadge}">
+                  ${escapeHTML(r.status)}
+                </span>
+              </div>
+            `;
+          }).join("");
         }
       }
 
@@ -1508,7 +1669,7 @@
       currentViewMode = targetMode;
 
       // -----------------------------------------------------------------------
-      // MODE 1: HALAMAN LOGIN GURU
+      // MODE 1: HALAMAN LOGIN GURU (NEO-BENTO GLASS CARD)
       // -----------------------------------------------------------------------
       if (targetMode === "login") {
         const schools = appState.schoolsList || [];
@@ -1516,84 +1677,89 @@
         const showIosSafariRedirect = isIosNonSafariBrowser();
 
         root.innerHTML = `
-          <div class="bg-white/95 backdrop-blur-md rounded-3xl p-6 sm:p-8 shadow-xl border border-white animate-once">
-            <div class="text-center mb-5">
-              <div class="w-24 h-24 mx-auto mb-3 rounded-full bg-white p-1 shadow-md border border-slate-100 flex items-center justify-center overflow-hidden">
-                <img src="ICON_KKG_GUGUS_05_TERARA_512x512.png" alt="Logo KKG Gugus 05 Terara" class="w-full h-full object-contain rounded-full" />
+          <div class="bento-card rounded-[32px] p-6 sm:p-8 animate-once">
+            <div class="text-center mb-6">
+              <div class="relative w-20 h-20 mx-auto mb-3.5">
+                <div class="absolute inset-0 bg-blue-500/15 rounded-full blur-md"></div>
+                <div class="relative w-full h-full rounded-full bg-white p-1.5 shadow-md border border-slate-100 flex items-center justify-center overflow-hidden">
+                  <img src="ICON_KKG_GUGUS_05_TERARA_512x512.png" onerror="this.onerror=null;this.src='https://placehold.co/200x200/0f172a/ffffff?text=KKG+05';" alt="Logo KKG Gugus 05 Terara" class="w-full h-full object-contain rounded-full" />
+                </div>
               </div>
-              <span class="inline-block px-3 py-1 bg-blue-50 text-blue-700 rounded-full text-[10px] font-extrabold uppercase tracking-wider mb-1.5">
-                KKG GUGUS 05 TERARA • KECAMATAN TERARA
+              <span class="inline-block px-3 py-1 bg-slate-900 text-white rounded-full text-[10px] font-extrabold uppercase tracking-widest mb-2">
+                KKG GUGUS 05 TERARA
               </span>
-              <h1 class="text-xl font-black text-slate-800">ABSENSI DIGITAL</h1>
-              <p class="text-xs text-slate-500 mt-1">Pilih sekolah Anda, lalu masuk menggunakan Nama / NIP &amp; Password.</p>
-              <div id="login-gps-badge" class="mt-2"></div>
+              <h1 class="text-2xl font-extrabold text-slate-900 tracking-tight">Absensi Digital</h1>
+              <p class="text-xs text-slate-500 mt-1 leading-relaxed">Masuk menggunakan akun guru &amp; pegawai unit sekolah Anda.</p>
+              <div id="login-gps-badge"></div>
             </div>
 
             ${showIosSafariRedirect ? `
-              <div class="mb-4 p-3.5 bg-amber-50 border border-amber-200 rounded-2xl text-xs text-amber-900 space-y-2">
-                <div class="flex items-start gap-2">
-                  <i class="fa-brands fa-safari text-blue-600 text-base mt-0.5 shrink-0"></i>
-                  <p class="leading-snug"><strong>Pengguna iPhone/iPad:</strong> Buka link ini di aplikasi <strong>Safari</strong> agar dapat dipasang ke Layar Utama dan GPS terbaca akurat.</p>
+              <div class="mb-5 p-3.5 bg-amber-50/90 border border-amber-200/80 rounded-2xl text-xs text-amber-900 space-y-2.5">
+                <div class="flex items-start gap-2.5">
+                  <i class="fa-brands fa-safari text-blue-600 text-lg mt-0.5 shrink-0"></i>
+                  <p class="leading-relaxed"><strong>Pengguna iPhone/iPad:</strong> Buka tautan ini di aplikasi <strong>Safari</strong> agar dapat dipasang ke Layar Utama dan GPS terbaca akurat.</p>
                 </div>
-                <button type="button" onclick="window.copyCurrentAppLink()" class="w-full py-2 bg-amber-600 hover:bg-amber-700 text-white font-bold rounded-xl text-[11px] flex items-center justify-center gap-1.5 transition">
-                  <i class="fa-regular fa-copy"></i> Salin Link untuk Dibuka di Safari
+                <button type="button" onclick="window.copyCurrentAppLink()" class="w-full py-2.5 bg-amber-600 hover:bg-amber-700 text-white font-bold rounded-xl text-[11px] flex items-center justify-center gap-1.5 transition shadow-xs">
+                  <i class="fa-regular fa-copy"></i> Salin Tautan untuk Safari
                 </button>
               </div>
             ` : ""}
 
             <form onsubmit="event.preventDefault(); window.handleGuruLogin(this);" class="space-y-4">
               <div>
-                <label class="block text-xs font-bold text-slate-600 uppercase mb-1.5">Pilih Unit Sekolah</label>
+                <label class="block text-[11px] font-extrabold text-slate-500 uppercase tracking-wider mb-1.5 ml-1">Unit Sekolah</label>
                 <select id="school-select-dropdown" name="school" onchange="window.onSelectSchoolChange(this.value)" required
-                  class="w-full px-3.5 py-3 bg-slate-50 border border-slate-200 rounded-xl text-sm font-bold text-slate-800 focus:outline-none focus:border-blue-500">
+                  class="modern-input w-full px-4 py-3.5 rounded-2xl text-sm font-bold text-slate-800 focus:outline-none">
                   <option value="">-- Pilih Sekolah Anda --</option>
                   ${schools.map(s => `<option value="${escapeHTML(s)}" ${s === appState.selectedSchool ? "selected" : ""}>${escapeHTML(s)}</option>`).join("")}
                 </select>
               </div>
 
               <div>
-                <label class="block text-xs font-bold text-slate-600 uppercase mb-1.5">Nama Lengkap / NIP</label>
+                <label class="block text-[11px] font-extrabold text-slate-500 uppercase tracking-wider mb-1.5 ml-1">Nama Lengkap / NIP</label>
                 <div class="relative">
-                  <span class="absolute inset-y-0 left-0 pl-3.5 flex items-center text-slate-400">
-                    <i class="fa-solid fa-user text-sm"></i>
+                  <span class="absolute inset-y-0 left-0 pl-4 flex items-center text-slate-400">
+                    <i class="fa-regular fa-user text-sm"></i>
                   </span>
                   <input type="text" name="username" autocomplete="username" required placeholder="Ketik Nama Lengkap atau NIP"
-                    class="w-full pl-10 pr-4 py-3 bg-slate-50 border border-slate-200 rounded-xl text-sm font-semibold focus:outline-none focus:border-blue-500" />
+                    class="modern-input w-full pl-11 pr-4 py-3.5 rounded-2xl text-sm font-semibold text-slate-800 placeholder:text-slate-400 focus:outline-none" />
                 </div>
               </div>
 
               <div>
-                <label class="block text-xs font-bold text-slate-600 uppercase mb-1.5">Password</label>
+                <label class="block text-[11px] font-extrabold text-slate-500 uppercase tracking-wider mb-1.5 ml-1">Password</label>
                 <div class="relative">
-                  <span class="absolute inset-y-0 left-0 pl-3.5 flex items-center text-slate-400">
-                    <i class="fa-solid fa-lock text-sm"></i>
+                  <span class="absolute inset-y-0 left-0 pl-4 flex items-center text-slate-400">
+                    <i class="fa-solid fa-key text-xs"></i>
                   </span>
                   <input id="pw-field" type="password" name="password" autocomplete="current-password" required placeholder="Masukkan Password"
-                    class="w-full pl-10 pr-11 py-3 bg-slate-50 border border-slate-200 rounded-xl text-sm font-semibold focus:outline-none focus:border-blue-500" />
-                  <button type="button" onclick="window.togglePasswordView()" class="absolute inset-y-0 right-0 pr-3.5 flex items-center text-slate-400 hover:text-blue-600">
+                    class="modern-input w-full pl-11 pr-12 py-3.5 rounded-2xl text-sm font-semibold text-slate-800 placeholder:text-slate-400 focus:outline-none" />
+                  <button type="button" onclick="window.togglePasswordView()" class="absolute inset-y-0 right-0 pr-4 flex items-center text-slate-400 hover:text-blue-600 transition">
                     <i id="pw-eye" class="fa-solid fa-eye text-sm"></i>
                   </button>
                 </div>
               </div>
 
-              <button type="submit" class="btn-3d btn-3d-indigo w-full py-3.5 font-bold rounded-xl flex items-center justify-center text-sm">
-                <i class="fa-solid fa-right-to-bracket mr-2"></i> Masuk &amp; Mulai Presensi
-              </button>
+              <div class="pt-1">
+                <button type="submit" class="btn-modern btn-modern-primary w-full py-4 font-bold rounded-2xl flex items-center justify-center text-sm tracking-wide">
+                  <span>Masuk &amp; Mulai Presensi</span> <i class="fa-solid fa-arrow-right ml-2 text-xs"></i>
+                </button>
+              </div>
             </form>
 
             ${showInstallBtn ? `
               <div class="mt-3">
                 <button id="btn-install-app" type="button" onclick="window.installAppToDevice()"
-                  class="w-full py-2.5 bg-slate-900 hover:bg-slate-800 text-white font-bold rounded-xl text-xs flex items-center justify-center gap-2 shadow-sm transition">
-                  <i class="fa-solid fa-mobile-screen-button"></i>
+                  class="w-full py-3 bg-slate-100 hover:bg-slate-200/80 text-slate-700 font-bold rounded-2xl text-xs flex items-center justify-center gap-2 transition">
+                  <i class="fa-solid fa-mobile-screen-button text-slate-500"></i>
                   <span>${isIosDevice() ? "Pasang ke Layar Utama iPhone / iPad" : "Instal Aplikasi ke Layar Utama HP"}</span>
                 </button>
               </div>
             ` : ""}
 
-            <div class="mt-4 pt-3 border-t border-slate-100 text-center">
-              <span id="sync-status-badge" class="inline-flex items-center px-3 py-1 bg-slate-100 text-slate-600 rounded-full text-[11px] font-semibold">
-                <i class="fa-solid fa-circle-check text-emerald-600 mr-1"></i> Terhubung ke Server (${appState.employees.length} Pegawai)
+            <div class="mt-5 pt-4 border-t border-slate-100 text-center">
+              <span id="sync-status-badge" class="inline-flex items-center px-3 py-1 bg-slate-100/80 text-slate-600 rounded-full text-[11px] font-semibold">
+                <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 mr-1.5"></span> Server Aktif • ${appState.employees.length} Pegawai
               </span>
             </div>
           </div>
@@ -1603,133 +1769,156 @@
       }
 
       // -----------------------------------------------------------------------
-      // MODE 2: HALAMAN PRESENSI GURU (DASHBOARD)
+      // MODE 2: HALAMAN PRESENSI GURU (EXECUTIVE HERO + NEO-BENTO DASHBOARD)
       // -----------------------------------------------------------------------
       const todayStr = getTodayDateStr();
       const nowTime = getNowTimeStr();
+      const userInitials = getInitials(appState.currentUser.name);
 
       root.innerHTML = `
         <div class="space-y-4 animate-once">
-          <!-- Header Profil Guru -->
-          <div class="bg-gradient-to-r from-blue-700 to-indigo-800 rounded-3xl p-5 text-white shadow-lg flex items-center justify-between gap-3">
-            <div class="flex items-center gap-3 min-w-0">
-              <div class="w-12 h-12 rounded-2xl bg-white p-1 flex items-center justify-center shrink-0 shadow-sm overflow-hidden">
-                <img src="ICON_KKG_GUGUS_05_TERARA_512x512.png" alt="Logo KKG" class="w-full h-full object-contain rounded-xl" />
+          <!-- Executive Hero Header Profil Guru -->
+          <div class="relative overflow-hidden bg-gradient-to-br from-slate-900 via-blue-950 to-indigo-950 rounded-[30px] p-5 text-white shadow-xl shadow-blue-950/20 border border-white/10">
+            <div class="absolute -right-8 -top-8 w-40 h-40 rounded-full bg-blue-500/25 blur-2xl pointer-events-none"></div>
+            <div class="absolute -left-10 -bottom-12 w-36 h-36 rounded-full bg-emerald-400/15 blur-2xl pointer-events-none"></div>
+
+            <div class="relative flex items-center justify-between gap-3">
+              <div class="flex items-center gap-3.5 min-w-0">
+                <div class="relative shrink-0">
+                  <div class="w-13 h-13 w-[52px] h-[52px] rounded-2xl bg-gradient-to-br from-white to-slate-100 p-1 flex items-center justify-center shadow-lg overflow-hidden ring-2 ring-white/20">
+                    <img src="ICON_KKG_GUGUS_05_TERARA_512x512.png" onerror="this.onerror=null;this.style.display='none';this.nextElementSibling.style.display='flex';" alt="Logo KKG" class="w-full h-full object-contain rounded-xl" />
+                    <span class="hidden w-full h-full items-center justify-center font-extrabold text-sm text-slate-900">${escapeHTML(userInitials)}</span>
+                  </div>
+                  <span class="absolute -bottom-1 -right-1 w-3.5 h-3.5 rounded-full bg-emerald-400 border-2 border-slate-900" title="Akun Aktif"></span>
+                </div>
+                <div class="min-w-0">
+                  <div class="flex items-center gap-1.5">
+                    <span id="dash-greeting-text" class="text-[11px] font-medium text-blue-200/90">${getGreetingByHour()},</span>
+                  </div>
+                  <h2 class="text-base font-extrabold truncate tracking-tight text-white leading-snug">${escapeHTML(appState.currentUser.name)}</h2>
+                  <div class="flex items-center gap-1.5 mt-1 flex-wrap">
+                    <span class="inline-block px-2 py-0.5 bg-white/12 border border-white/15 backdrop-blur-xs rounded-md text-[9px] font-bold uppercase tracking-wider text-blue-100 truncate max-w-[175px]">
+                      ${escapeHTML(appState.selectedSchool)}
+                    </span>
+                    <span class="text-[10px] text-slate-300/90 truncate">• ${escapeHTML(appState.currentUser.position)}</span>
+                  </div>
+                </div>
               </div>
-              <div class="min-w-0">
-                <span class="inline-block px-2 py-0.5 bg-white/20 rounded-md text-[10px] font-extrabold uppercase tracking-wider truncate max-w-full">
-                  ${escapeHTML(appState.selectedSchool)}
-                </span>
-                <h2 class="text-base font-black truncate mt-0.5">${escapeHTML(appState.currentUser.name)}</h2>
-                <p class="text-[11px] text-blue-100 truncate">${escapeHTML(appState.currentUser.position)} • NIP: ${escapeHTML(appState.currentUser.employee_number || "-")}</p>
-              </div>
+              <button onclick="window.handleGuruLogout()" title="Keluar Akun"
+                class="w-10 h-10 rounded-2xl bg-white/10 hover:bg-rose-500/90 border border-white/15 text-white flex items-center justify-center shrink-0 transition backdrop-blur-xs active:scale-95">
+                <i class="fa-solid fa-power-off text-xs"></i>
+              </button>
             </div>
-            <button onclick="window.handleGuruLogout()" title="Keluar Akun"
-              class="px-3 py-2 bg-rose-500/90 hover:bg-rose-600 text-white rounded-xl text-xs font-bold shrink-0 shadow-sm transition">
-              <i class="fa-solid fa-power-off"></i>
-            </button>
           </div>
 
           <!-- Banner Status Antrean Offline -->
-          <div id="offline-queue-banner" class="hidden bg-amber-50 border border-amber-200 rounded-2xl px-4 py-3 flex items-center justify-between gap-2 text-xs">
-            <div class="flex items-center gap-2 text-amber-900 font-bold">
-              <i class="fa-solid fa-cloud-arrow-up text-amber-600"></i>
+          <div id="offline-queue-banner" class="hidden bg-amber-50/95 border border-amber-200 rounded-2xl px-4 py-3 flex items-center justify-between gap-2 text-xs shadow-xs">
+            <div class="flex items-center gap-2.5 text-amber-900 font-bold">
+              <i class="fa-solid fa-cloud-arrow-up text-amber-600 text-sm"></i>
               <span id="offline-queue-text">Menunggu sinkronisasi...</span>
             </div>
-            <button id="offline-queue-btn" type="button" onclick="processOfflineQueue(true)" class="px-3 py-1.5 bg-amber-600 hover:bg-amber-700 text-white rounded-xl font-bold text-[11px] shrink-0">
+            <button id="offline-queue-btn" type="button" onclick="processOfflineQueue(true)" class="px-3 py-1.5 bg-amber-600 hover:bg-amber-700 text-white rounded-xl font-bold text-[11px] shrink-0 transition">
               Kirim
             </button>
           </div>
 
-          <!-- Kartu Jam & Tombol Presensi -->
-          <div class="bg-white/95 backdrop-blur-md rounded-3xl p-5 sm:p-6 shadow-md border border-white text-center space-y-4">
-            <div>
-              <div id="live-clock" class="text-3xl font-black font-mono text-slate-800 tracking-tight">${nowTime} WITA</div>
-              <p id="dash-date-label" class="text-xs font-bold text-blue-600 mt-1">${escapeHTML(formatDateIndo(todayStr))}</p>
+          <!-- Kartu Bento Utama: Jam Digital, Status GPS & Tombol Presensi -->
+          <div class="bento-card rounded-[30px] p-5 sm:p-6 text-center space-y-4">
+            <div class="relative py-3.5 px-3 rounded-2xl bg-gradient-to-b from-slate-50/90 to-white border border-slate-200/60 space-y-1.5">
+              <div id="session-status-badge"></div>
+              <div class="flex items-baseline justify-center gap-1.5 pt-0.5">
+                <span id="live-clock" class="text-[38px] leading-none font-extrabold font-clock text-slate-900 tracking-tight">${nowTime}</span>
+                <span class="text-[11px] font-extrabold text-blue-600 bg-blue-50 px-1.5 py-0.5 rounded-md uppercase tracking-wider">WITA</span>
+              </div>
+              <p id="dash-date-label" class="text-xs font-semibold text-slate-500">${escapeHTML(formatDateIndo(todayStr))}</p>
             </div>
 
-            <!-- Status GPS Live -->
+            <!-- Radar Pill Bar Status GPS Live -->
             <div id="dash-gps-status-banner"></div>
 
             <!-- Banner Memeriksa GPS Saat Klik Absen -->
-            <div id="gps-checking-banner" class="hidden p-3 bg-blue-50 border border-blue-200 rounded-2xl text-xs font-bold text-blue-800 flex items-center justify-center gap-2">
+            <div id="gps-checking-banner" class="hidden px-3.5 py-2.5 bg-blue-50 border border-blue-200 rounded-2xl text-xs font-bold text-blue-800 flex items-center justify-center gap-2">
               <i class="fa-solid fa-location-crosshairs fa-spin text-blue-600"></i>
               <span>Memverifikasi lokasi GPS Anda...</span>
             </div>
 
-            <!-- Ringkasan Status Hari Ini -->
-            <div class="grid grid-cols-3 gap-2 p-3.5 bg-slate-50 rounded-2xl border border-slate-100">
-              <div>
-                <span class="block text-[10px] font-bold text-slate-400 uppercase">Masuk</span>
-                <span id="dash-check-in" class="font-mono text-xs font-black text-emerald-700 mt-0.5 block">--:--:--</span>
+            <!-- Bento Mini Grid: Ringkasan Kehadiran Hari Ini -->
+            <div class="grid grid-cols-3 gap-2.5">
+              <div class="p-3 bg-gradient-to-b from-emerald-50/50 to-slate-50/90 rounded-2xl border border-slate-200/70">
+                <span class="flex items-center justify-center gap-1 text-[10px] font-bold text-slate-400 uppercase tracking-wider">
+                  <i class="fa-solid fa-arrow-right-to-bracket text-[9px] text-emerald-500"></i> Masuk
+                </span>
+                <span id="dash-check-in" class="font-clock text-xs font-extrabold text-emerald-600 mt-1 block">--:--:--</span>
               </div>
-              <div>
-                <span class="block text-[10px] font-bold text-slate-400 uppercase">Pulang</span>
-                <span id="dash-check-out" class="font-mono text-xs font-black text-blue-700 mt-0.5 block">--:--:--</span>
+              <div class="p-3 bg-gradient-to-b from-blue-50/50 to-slate-50/90 rounded-2xl border border-slate-200/70">
+                <span class="flex items-center justify-center gap-1 text-[10px] font-bold text-slate-400 uppercase tracking-wider">
+                  <i class="fa-solid fa-arrow-right-from-bracket text-[9px] text-blue-500"></i> Pulang
+                </span>
+                <span id="dash-check-out" class="font-clock text-xs font-extrabold text-blue-600 mt-1 block">--:--:--</span>
               </div>
-              <div>
-                <span class="block text-[10px] font-bold text-slate-400 uppercase">Status</span>
-                <span id="dash-status" class="text-xs font-extrabold uppercase mt-0.5 block text-slate-400">Belum Absen</span>
+              <div class="p-3 bg-gradient-to-b from-indigo-50/50 to-slate-50/90 rounded-2xl border border-slate-200/70">
+                <span class="flex items-center justify-center gap-1 text-[10px] font-bold text-slate-400 uppercase tracking-wider">
+                  <i class="fa-solid fa-circle-check text-[9px] text-indigo-500"></i> Status
+                </span>
+                <span id="dash-status" class="text-xs font-extrabold uppercase mt-1 block text-slate-400">Belum Absen</span>
               </div>
             </div>
 
-            <!-- Tombol Utama Masuk & Pulang (3D Pushable) -->
-            <div class="grid grid-cols-2 gap-3 pt-1">
+            <!-- Tombol Utama Masuk & Pulang (Modern Tactile Cards) -->
+            <div class="grid grid-cols-2 gap-3 pt-0.5">
               <button id="btn-absen-masuk" type="button" onclick="window.submitPresensi('in')"
-                class="btn-3d btn-3d-emerald py-4 px-4 font-black rounded-2xl flex flex-col items-center justify-center">
-                <span class="text-sm flex items-center"><i class="fa-solid fa-right-to-bracket mr-2 text-base"></i> ABSEN MASUK</span>
-                <span class="text-[10px] font-normal opacity-90 mt-0.5">Batas ${escapeHTML(appState.schoolConfig.entryTimeLimit || "07:15:00")} WITA</span>
+                class="btn-modern btn-modern-emerald py-4 px-3 font-extrabold rounded-[22px] flex flex-col items-center justify-center">
+                <div class="w-9 h-9 rounded-full bg-white/20 text-white flex items-center justify-center mb-1.5">
+                  <i class="fa-solid fa-right-to-bracket text-sm"></i>
+                </div>
+                <span class="text-xs font-extrabold">ABSEN MASUK</span>
+                <span class="text-[10px] font-medium text-emerald-50 mt-0.5">Batas ${escapeHTML(appState.schoolConfig.entryTimeLimit || "07:15:00")}</span>
               </button>
 
               <button id="btn-absen-pulang" type="button" onclick="window.submitPresensi('out')"
-                class="btn-3d btn-flat-locked py-4 px-4 bg-slate-200 text-slate-500 font-black rounded-2xl flex flex-col items-center justify-center cursor-not-allowed">
-                <span class="text-sm flex items-center"><i class="fa-solid fa-lock mr-2 text-base"></i> ABSEN PULANG</span>
-                <span class="text-[10px] font-semibold mt-0.5">Memuat...</span>
+                class="btn-modern btn-locked-state py-4 px-3 bg-slate-100 text-slate-400 font-extrabold rounded-[22px] flex flex-col items-center justify-center cursor-not-allowed">
+                <div class="w-9 h-9 rounded-full bg-slate-200 text-slate-400 flex items-center justify-center mb-1.5">
+                  <i class="fa-solid fa-lock text-xs"></i>
+                </div>
+                <span class="text-xs font-extrabold">ABSEN PULANG</span>
+                <span class="text-[10px] font-medium mt-0.5">Memuat...</span>
               </button>
             </div>
 
-            <!-- Keterangan Tidak Hadir (3D Pushable) -->
-            <div class="pt-3 border-t border-slate-100">
-              <p id="leave-status-hint" class="text-[10px] font-bold text-slate-400 uppercase mb-2.5">Pilih keterangan jika tidak dapat hadir ke sekolah hari ini:</p>
-              <div class="grid grid-cols-3 gap-2.5">
+            <!-- Pill Keterangan Tidak Hadir -->
+            <div class="pt-3.5 border-t border-slate-100">
+              <p id="leave-status-hint" class="text-[11px] font-semibold text-slate-400 mb-2.5">Keterangan jika tidak hadir ke sekolah:</p>
+              <div class="grid grid-cols-3 gap-2">
                 <button type="button" onclick="window.submitPresensi('status', 'Dinas Luar')"
-                  class="btn-leave-status btn-3d btn-3d-cyan py-2.5 rounded-xl text-xs font-extrabold">
-                  Dinas Luar
+                  class="btn-leave-status btn-modern btn-pill-cyan py-2.5 px-2 rounded-xl text-[11px] font-extrabold flex items-center justify-center gap-1.5">
+                  <i class="fa-solid fa-briefcase text-[10px]"></i> Dinas Luar
                 </button>
                 <button type="button" onclick="window.submitPresensi('status', 'Izin')"
-                  class="btn-leave-status btn-3d btn-3d-amber py-2.5 rounded-xl text-xs font-extrabold">
-                  Izin
+                  class="btn-leave-status btn-modern btn-pill-amber py-2.5 px-2 rounded-xl text-[11px] font-extrabold flex items-center justify-center gap-1.5">
+                  <i class="fa-solid fa-envelope-open-text text-[10px]"></i> Izin
                 </button>
                 <button type="button" onclick="window.submitPresensi('status', 'Sakit')"
-                  class="btn-leave-status btn-3d btn-3d-purple py-2.5 rounded-xl text-xs font-extrabold">
-                  Sakit
+                  class="btn-leave-status btn-modern btn-pill-purple py-2.5 px-2 rounded-xl text-[11px] font-extrabold flex items-center justify-center gap-1.5">
+                  <i class="fa-solid fa-notes-medical text-[10px]"></i> Sakit
                 </button>
               </div>
             </div>
           </div>
 
-          <!-- Riwayat Presensi Guru -->
-          <div class="bg-white/95 backdrop-blur-md rounded-3xl shadow-md border border-white overflow-hidden">
-            <div class="p-4 border-b border-slate-100 flex items-center justify-between">
-              <h3 class="font-black text-xs text-slate-800 uppercase tracking-wider">Riwayat Presensi Anda</h3>
-              <button type="button" onclick="fetchMyAttendanceRecords(false); processOfflineQueue(true);" class="text-xs font-bold text-blue-600 hover:text-blue-800 flex items-center gap-1">
-                <i class="fa-solid fa-rotate"></i> Muat Ulang
+          <!-- Riwayat Presensi Guru (Timeline Cards List) -->
+          <div class="bento-card rounded-[28px] p-5">
+            <div class="flex items-center justify-between mb-3.5">
+              <div class="flex items-center gap-2">
+                <span class="w-2 h-2 rounded-full bg-blue-600"></span>
+                <h3 class="font-extrabold text-xs text-slate-800 uppercase tracking-wider">Riwayat Presensi</h3>
+              </div>
+              <button type="button" onclick="fetchMyAttendanceRecords(false); processOfflineQueue(true);"
+                class="px-3 py-1.5 bg-blue-50 hover:bg-blue-100 text-blue-700 rounded-full text-[11px] font-bold flex items-center gap-1.5 transition">
+                <i class="fa-solid fa-rotate text-[10px]"></i> Segarkan
               </button>
             </div>
-            <div class="overflow-x-auto">
-              <table class="w-full text-left text-xs whitespace-nowrap">
-                <thead class="bg-slate-50 text-slate-500 uppercase font-bold border-b">
-                  <tr>
-                    <th class="p-3">Tanggal</th>
-                    <th class="p-3 text-center">Masuk</th>
-                    <th class="p-3 text-center">Pulang</th>
-                    <th class="p-3 text-center">Status</th>
-                  </tr>
-                </thead>
-                <tbody id="history-table-body" class="divide-y divide-slate-100">
-                  <tr><td colspan="4" class="p-6 text-center text-slate-400">Memuat riwayat...</td></tr>
-                </tbody>
-              </table>
+            <div id="history-cards-list" class="space-y-2.5">
+              <div class="py-6 text-center text-xs text-slate-400">Memuat riwayat...</div>
             </div>
           </div>
         </div>
@@ -1761,7 +1950,7 @@
         const now = new Date();
         const clockEl = document.getElementById("live-clock");
         if (clockEl) {
-          clockEl.textContent = getNowTimeStr(now) + " WITA";
+          clockEl.textContent = getNowTimeStr(now);
         }
         if (appState.currentUser && currentViewMode === "dashboard") {
           const check = canCheckOutNow(now);
